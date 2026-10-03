@@ -3,117 +3,232 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Girdie Golf — Live</title>
+<title>Girdie Golf | Hole 4 live and your shot</title>
 <meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Poppins:wght@400;500;600&display=swap">
 
 <!--
-  girdie-golf.com/live  ->  wherever the Jeffersonville hole #4 stream currently lives.
+  girdie-golf.com/live : the page the camera-pole QR code opens.
 
-  WHY THIS PAGE EXISTS. The QR code on the camera-pole sign is printed on Dibond and
-  bolted to a pole for 5-7 years. It must therefore point at a URL Girdie controls, not
-  at a YouTube one. On 2026-09-17 that stopped being theoretical: the stream was genuinely
-  live (watch?v=6i1XYDDZVwY, HLS manifest present, status OK) while
-  youtube.com/@GirdieGolfCo/live refused to redirect to it for over 30 minutes of
-  continuous polling. Had the sign encoded that YouTube alias, every golfer who scanned it
-  would have hit a dead end and the only fix would have been reprinting the sign.
+  WHY THE URL IS OURS. The QR is printed on Dibond and bolted to a pole for 5-7 years, so it
+  must point at a URL Girdie controls, never a YouTube one (on 2026-09-17 the YouTube /live
+  alias refused to redirect for 30+ minutes while the stream was genuinely live).
 
-  TO REPOINT THE STREAM: change STREAM_URL below. That is the whole job - it is used by
-  the meta refresh, the script, and the visible link, so there is exactly one line to edit
-  and no way for them to drift apart.
+  CHANGE ON 2026-10-03 (stream program item 2). Until now this page redirected straight to
+  YouTube after 250 ms. It now stays put, because it also lists every group's tee shot
+  ("your shot" clips). Watching live costs one extra tap on the big button.
+
+  TO REPOINT THE STREAM: change STREAM_URL below; the button reads it.
+
+  CLIPS come from the camera box each evening (~/camera-director/clips/nightly.py on
+  girdie-SER) via https://clips.girdie-golf.com/manifest.js, which sets window.GIRDIE_CLIPS.
+  It is a <script>, not fetch(), so the R2 bucket needs no CORS rule.
 -->
-
 <script>
-  // ---- THE ONLY LINE THAT NORMALLY NEEDS EDITING -------------------------------------
-  // The CHANNEL page, deliberately - not a watch?v= id, and not the /live alias.
-  //
-  // This choice is the whole point of the page, so it is worth being explicit about the
-  // two rejected options:
-  //
-  //   /live      - id-independent and would be ideal, but it is BROKEN for this channel.
-  //                Measured 2026-09-17: the stream was live for 70+ minutes (channel page
-  //                reported isLiveNow:true throughout) and /live never once redirected.
-  //                That is far past propagation lag.
-  //   watch?v=   - works, and is one tap faster, but the id dies with its broadcast.
-  //                YouTube's auto-stop ends a broadcast on any encoder blip, and the
-  //                replacement gets a new id - so a fixed id is a dead QR code waiting
-  //                for a bad night. The camera feed already drops several times a day.
-  //
-  // The channel page always resolves and surfaces the live stream at the top with a LIVE
-  // badge. It costs the golfer one tap. In exchange, this URL cannot go stale - which is
-  // the property that actually matters when the QR pointing at it is printed on Dibond
-  // and bolted to a pole for 5-7 years.
+  // The CHANNEL page, deliberately: /live is broken for this channel (never redirected
+  // during 70+ live minutes, 2026-09-17) and a watch?v= id dies with its broadcast.
   var STREAM_URL = "https://www.youtube.com/@GirdieGolfCo";
-  // ------------------------------------------------------------------------------------
-
-  // replace() rather than assign(): a golfer who taps Back should return to whatever they
-  // were doing, not bounce off this page straight back into YouTube.
-  window.addEventListener("DOMContentLoaded", function () {
-    var a = document.getElementById("go");
-    a.href = STREAM_URL;
-    var m = document.createElement("meta");        // no-JS fallback is the <noscript> below;
-    m.httpEquiv = "refresh";                       // this one just makes the JS path robust
-    m.content = "3;url=" + STREAM_URL;             // if location.replace is blocked.
-    document.head.appendChild(m);
-    setTimeout(function () { window.location.replace(STREAM_URL); }, 250);
-  });
+  var CLIPS_BASE = "https://clips.girdie-golf.com/";
 </script>
+<script src="https://clips.girdie-golf.com/manifest.js" defer></script>
 
 <style>
   :root{
-    --navy:#0B0A1F; --cream:#F6F4EC; --lime:#C6DB4C; --lime-dim:#A8BC38;
+    --navy:#0B0A1F; --navy-2:#16152E; --navy-3:#22213F; --cream:#F6F4EC;
+    --lime:#C6DB4C; --lime-dim:#A8BC38; --cyan:#00A6C0;
     --text:#E9E8F2; --muted:#9C99B8;
     --head:'Barlow Condensed',Impact,sans-serif;
     --body:'Poppins',system-ui,sans-serif;
   }
   *{box-sizing:border-box}
-  html,body{margin:0;height:100%}
-  body{
-    background:var(--navy); color:var(--text); font-family:var(--body);
-    display:flex; align-items:center; justify-content:center;
-    padding:24px; text-align:center; line-height:1.5;
-  }
-  .card{max-width:22rem;width:100%}
-  .badge{
-    display:inline-flex; align-items:center; gap:.5rem;
-    font-family:var(--head); font-weight:700; letter-spacing:.08em;
-    font-size:.95rem; text-transform:uppercase;
-    color:var(--navy); background:var(--lime);
-    padding:.35rem .8rem; border-radius:999px; margin-bottom:1.1rem;
-  }
-  .dot{width:.5rem;height:.5rem;border-radius:50%;background:var(--navy);
+  html,body{margin:0}
+  body{background:var(--navy);color:var(--text);font-family:var(--body);line-height:1.5;
+       padding:24px 16px 48px}
+  main{max-width:44rem;margin:0 auto}
+  .hero{text-align:center;max-width:24rem;margin:8px auto 36px}
+  .badge{display:inline-flex;align-items:center;gap:.5rem;font-family:var(--head);
+         font-weight:700;letter-spacing:.08em;font-size:.95rem;text-transform:uppercase;
+         color:var(--navy);background:var(--lime);padding:.35rem .8rem;border-radius:999px;
+         margin-bottom:1rem}
+  .dot{width:.5rem;height:.5rem;border-radius:50%;background:#D62828;
        animation:pulse 1.4s ease-in-out infinite}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
-  h1{font-family:var(--head); font-weight:700; font-size:2.6rem; line-height:1.05;
-     margin:0 0 .6rem; letter-spacing:.01em}
-  p{margin:0 0 1.6rem; color:var(--muted); font-size:1rem}
-  /* Big, high-contrast tap target: this is read on a phone, outdoors, in direct sun. */
-  a.btn{
-    display:block; background:var(--lime); color:var(--navy);
-    font-family:var(--head); font-weight:700; font-size:1.3rem; letter-spacing:.04em;
-    text-transform:uppercase; text-decoration:none;
-    padding:.85rem 1rem; border-radius:.6rem; min-height:48px;
-  }
+  h1{font-family:var(--head);font-weight:700;font-size:2.6rem;line-height:1.05;margin:0 0 .5rem}
+  .hero p{margin:0 0 1.4rem;color:var(--muted)}
+  /* Big, high-contrast tap target: read on a phone, outdoors, in direct sun. */
+  a.btn{display:block;background:var(--lime);color:var(--navy);font-family:var(--head);
+        font-weight:700;font-size:1.35rem;letter-spacing:.04em;text-transform:uppercase;
+        text-decoration:none;padding:.9rem 1rem;border-radius:.6rem;min-height:48px}
   a.btn:active{background:var(--lime-dim)}
-  .alt{display:block; margin-top:1.1rem; color:var(--muted); font-size:.85rem}
-  .alt a{color:var(--cream)}
+
+  h2{font-family:var(--head);font-weight:700;font-size:2rem;line-height:1.1;margin:0 0 .25rem}
+  .sub{color:var(--muted);margin:0 0 1rem;font-size:.95rem}
+  .days{display:flex;gap:.5rem;overflow-x:auto;padding-bottom:.4rem;margin:0 -16px 1.2rem;
+        padding-left:16px;padding-right:16px;scrollbar-width:none}
+  .days::-webkit-scrollbar{display:none}
+  .days button{flex:0 0 auto;font:600 .95rem var(--body);color:var(--text);
+               background:var(--navy-2);border:1px solid var(--navy-3);border-radius:999px;
+               padding:.5rem 1rem;min-height:44px;cursor:pointer}
+  .days button[aria-pressed="true"]{background:var(--cream);color:var(--navy);border-color:var(--cream)}
+  .hour{font-family:var(--head);font-weight:600;font-size:1.15rem;letter-spacing:.06em;
+        text-transform:uppercase;color:var(--lime);margin:1.4rem 0 .6rem}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .clip{display:block;width:100%;padding:0;border:0;background:var(--navy-2);border-radius:.6rem;font-family:var(--body);
+        overflow:hidden;color:inherit;text-align:left;cursor:pointer}
+  .clip img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--navy-3)}
+  .clip span{display:block;padding:.45rem .65rem .55rem;font-weight:600;font-size:1.05rem}
+  .clip:focus-visible,.days button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+  .empty{background:var(--navy-2);border-radius:.6rem;padding:1.2rem;color:var(--muted);text-align:center}
+
+  dialog{width:min(100% - 24px,56rem);max-width:none;padding:0;border:0;border-radius:.8rem;
+         background:var(--navy-2);color:var(--text)}
+  dialog::backdrop{background:rgba(5,5,15,.85)}
+  dialog video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+  .bar{display:flex;align-items:center;gap:.6rem;padding:.75rem .9rem;flex-wrap:wrap}
+  .bar strong{flex:1 1 auto;font-size:1.05rem}
+  .bar button{font:600 .95rem var(--body);border-radius:.5rem;padding:.55rem 1rem;min-height:44px;
+              cursor:pointer;border:1px solid var(--navy-3);background:var(--navy);color:var(--text)}
+  .bar button.primary{background:var(--lime);color:var(--navy);border-color:var(--lime)}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:2.5rem}
+  footer a{color:var(--cream)}
   @media (prefers-reduced-motion:reduce){.dot{animation:none}}
 </style>
 </head>
 <body>
-  <main class="card">
-    <span class="badge"><span class="dot"></span>Now streaming</span>
-    <h1>Taking you to the live stream</h1>
-    <p>Hole #4 at Jeffersonville, live on YouTube. Look for the <strong>LIVE</strong> badge at the top of the channel.</p>
-    <!-- href is set by the script; this literal is the no-JS fallback and must be kept
-         identical to STREAM_URL above. -->
-    <a class="btn" id="go" href="https://www.youtube.com/@GirdieGolfCo">Watch now</a>
-    <span class="alt">Not loading? <a href="https://girdie-golf.com">girdie-golf.com</a></span>
-  </main>
-  <noscript>
-    <!-- Without JS the script's meta refresh never runs, so ship one in the markup too.
-         3s, not 0s: an instant refresh with no visible content is disorienting and some
-         screen readers announce nothing at all before the jump. -->
-    <meta http-equiv="refresh" content="3;url=https://www.youtube.com/@GirdieGolfCo">
-  </noscript>
+<main>
+  <section class="hero">
+    <span class="badge"><span class="dot"></span>Hole 4 &middot; Jeffersonville</span>
+    <h1>Watch the hole live</h1>
+    <p>Par 3, 135 yards. Live on YouTube every day the course is open.</p>
+    <a class="btn" id="go" href="https://www.youtube.com/@GirdieGolfCo">Watch live</a>
+  </section>
+
+  <section aria-labelledby="shots-h">
+    <h2 id="shots-h">Find your shot</h2>
+    <p class="sub">Every group's tee shot, posted each evening. Pick your day, then your tee time.</p>
+    <div class="days" id="days" role="group" aria-label="Day"></div>
+    <div id="list"><p class="empty">Loading shots&hellip;</p></div>
+  </section>
+
+  <footer>Shots are kept for 7 days. Clips have no sound.<br>
+    <a href="https://www.girdie-golf.com">girdie-golf.com</a></footer>
+</main>
+
+<dialog id="player" aria-label="Your shot">
+  <video id="video" controls playsinline preload="metadata"></video>
+  <div class="bar">
+    <strong id="cap"></strong>
+    <button type="button" id="share" class="primary">Share</button>
+    <button type="button" id="close">Close</button>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  document.getElementById("go").href = STREAM_URL;
+
+  var $days = document.getElementById("days"), $list = document.getElementById("list");
+  var dlg = document.getElementById("player"), vid = document.getElementById("video");
+  var current = null;
+
+  function iso(d) {
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" +
+           String(d.getDate()).padStart(2, "0");
+  }
+  function dayName(s) {
+    var t = new Date(), y = new Date(); y.setDate(t.getDate() - 1);
+    if (s === iso(t)) return "Today";
+    if (s === iso(y)) return "Yesterday";
+    var p = s.split("-");
+    return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString("en-US",
+      {weekday: "short", month: "short", day: "numeric"});
+  }
+  function hourOf(c) {              // "2026-10-02/18-49-52.mp4" -> "6 PM"
+    var h = +c.mp4.split("/")[1].slice(0, 2);
+    return (h % 12 || 12) + (h < 12 ? " AM" : " PM");
+  }
+
+  function render(clips, day) {
+    [].forEach.call($days.children, function (b) {
+      b.setAttribute("aria-pressed", b.dataset.day === day ? "true" : "false");
+    });
+    var mine = clips.filter(function (c) { return c.day === day; });
+    if (!mine.length) {
+      $list.innerHTML = '<p class="empty">' + (day === iso(new Date())
+        ? "Today's shots go up this evening. Check back tonight."
+        : "No shots for this day.") + "</p>";
+      return;
+    }
+    var html = "", hour = null;
+    mine.forEach(function (c) {
+      var h = hourOf(c);
+      if (h !== hour) {
+        if (hour !== null) html += "</div>";
+        html += '<h3 class="hour">' + h + '</h3><div class="grid">';
+        hour = h;
+      }
+      html += '<button type="button" class="clip" data-key="' + c.mp4 + '">' +
+              '<img loading="lazy" alt="" src="' + CLIPS_BASE + c.jpg + '">' +
+              "<span>" + c.time + "</span></button>";
+    });
+    $list.innerHTML = html + "</div>";
+  }
+
+  function open(c) {
+    current = c;
+    vid.poster = CLIPS_BASE + c.jpg;
+    vid.src = CLIPS_BASE + c.mp4;
+    document.getElementById("cap").textContent =
+      "Your shot · " + dayName(c.day) + ", " + c.time;
+    history.replaceState(null, "", "#" + c.mp4.replace(".mp4", ""));
+    dlg.showModal();
+    vid.play().catch(function () {});       // autoplay may be refused; controls remain
+  }
+  function close() {
+    vid.pause(); vid.removeAttribute("src"); vid.load();
+    history.replaceState(null, "", location.pathname);
+    if (dlg.open) dlg.close();
+  }
+  document.getElementById("close").onclick = close;
+  dlg.addEventListener("close", function () { if (vid.src) close(); });
+  dlg.addEventListener("click", function (e) { if (e.target === dlg) close(); });
+  document.getElementById("share").onclick = function () {
+    var url = location.href, title = "My shot on Hole 4 at Jeffersonville";
+    if (navigator.share) { navigator.share({title: title, url: url}).catch(function () {}); return; }
+    var btn = this;
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
+      .then(function () { btn.textContent = "Link copied"; },
+            function () { window.prompt("Copy this link:", url); })
+      .then(function () { setTimeout(function () { btn.textContent = "Share"; }, 2000); });
+  };
+
+  window.addEventListener("load", function () {
+    var data = window.GIRDIE_CLIPS;
+    if (!data || !data.clips) {
+      $list.innerHTML = '<p class="empty">Shots are not loading right now. Try again later.</p>';
+      return;
+    }
+    var clips = data.clips, byKey = {};
+    clips.forEach(function (c) { byKey[c.mp4] = c; });
+    var days = [];
+    clips.forEach(function (c) { if (days.indexOf(c.day) < 0) days.push(c.day); });
+    var today = iso(new Date());
+    if (days.indexOf(today) < 0) days.unshift(today);   // so "Today" always shows
+    days.sort().reverse();
+    $days.innerHTML = days.map(function (d) {
+      return '<button type="button" data-day="' + d + '">' + dayName(d) + "</button>";
+    }).join("");
+    // Default: today if it has shots, else the newest day that does.
+    var start = clips.some(function (c) { return c.day === today; }) ? today : (clips[0] || {}).day || today;
+    $days.onclick = function (e) { var b = e.target.closest("button"); if (b) render(clips, b.dataset.day); };
+    $list.onclick = function (e) { var b = e.target.closest(".clip"); if (b) open(byKey[b.dataset.key]); };
+
+    var deep = location.hash.slice(1) + ".mp4";          // shared link: #2026-10-02/18-49-52
+    if (byKey[deep]) { render(clips, byKey[deep].day); open(byKey[deep]); }
+    else render(clips, start);
+  });
+})();
+</script>
 </body>
 </html>
