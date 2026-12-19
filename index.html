@@ -25,6 +25,7 @@
   --navy:#0B0A1F;
   --navy-2:#131130;
   --navy-3:#1C1943;
+  --band:#191640;
   --lime:#C6DB4C;
   --lime-dim:#A8BC38;
   --cyan:#00A6C0;
@@ -59,7 +60,11 @@ h3{font-size:1.3rem;letter-spacing:.01em}
   letter-spacing:.18em;font-size:.82rem;color:var(--lime);margin:0 0 18px
 }
 .lead{font-size:1.12rem;color:#C9C7DC;max-width:60ch}
-.sect{padding:clamp(52px,6vw,88px) 0;border-top:1px solid var(--line)}
+/* section marker: a lime bar above every section label, so each new section is easy to spot */
+.sect .eyebrow::before,.stats .eyebrow::before{content:'';display:block;width:46px;height:4px;background:var(--lime);border-radius:1px;margin-bottom:16px}
+@media(max-width:520px){.eyebrow{font-size:.88rem}}
+.sect{padding:clamp(60px,6.5vw,92px) 0;border-top:1px solid var(--line)}
+.band{background:var(--band)}
 .sect-head{max-width:70ch;margin-bottom:38px}
 .sect-head h2{margin-bottom:18px}
 
@@ -137,16 +142,16 @@ header{
 }
 
 /* ---------- stat band ---------- */
-.stats{background:var(--navy-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.stats-in{padding-top:clamp(52px,6vw,80px);padding-bottom:clamp(52px,6vw,80px)}
+.stats{background:var(--band);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stats-in{padding-top:clamp(60px,6.5vw,88px);padding-bottom:clamp(60px,6.5vw,88px)}
 .stats-in h2{margin-bottom:32px}
 .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line)}
-.stat{background:var(--navy-2);padding:32px 28px}
+.stat{background:var(--band);padding:32px 28px}
 .stat-n{font-size:clamp(2.3rem,3.6vw,3.1rem);color:var(--lime);letter-spacing:-.02em}
 .stat-l{margin-top:8px;font-size:.9rem;color:#B4B1CB;line-height:1.5;max-width:26ch}
 .stat-note{margin-top:22px;font-size:.84rem;color:var(--muted);max-width:92ch}
 .stats .rng{grid-template-columns:repeat(3,1fr)}
-.stats .rng div{background:var(--navy-3);flex-direction:column;gap:2px}
+.stats .rng div{background:#242058;flex-direction:column;gap:2px}
 @media(max-width:820px){.stats .rng{grid-template-columns:1fr}.stats .rng div{flex-direction:row;gap:16px}}
 @media(max-width:520px){.stats .rng div{padding:13px 16px;gap:10px}.stats .rng .v{font-size:1.1rem}}
 @media(max-width:820px){.stat-grid{grid-template-columns:repeat(2,1fr)}}
@@ -169,7 +174,7 @@ header{
 .risk p{margin:0;font-size:1rem;color:#DDDBEC}
 .risk b{color:var(--lime);font-weight:600}
 .steps-img img{border-radius:3px;height:clamp(360px,46vw,520px);object-fit:cover;width:100%}
-@media(max-width:900px){.steps-grid{grid-template-columns:1fr}}
+@media(max-width:900px){.steps-grid{grid-template-columns:1fr}.steps-img{display:none}}
 
 /* ---------- results spread ---------- */
 .spread{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(36px,5vw,64px);align-items:start}
@@ -195,31 +200,48 @@ header{
   height:auto;aspect-ratio:3/4;object-fit:cover;width:100%;
   border-radius:2px;filter:saturate(1.03)
 }
-@media(max-width:820px){.photos{grid-template-columns:repeat(2,1fr)}}
+.photos .m-only{display:none}
+@media(max-width:900px){.photos{grid-template-columns:repeat(3,1fr);gap:10px;margin-top:34px}.photos .m-only{display:block}}
+@media(max-width:520px){.photos{grid-template-columns:repeat(2,1fr)}}
 
 /* ---------- partner logos ---------- */
 .logos{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:18px 22px}
 .logos li{width:142px;text-align:center;font-size:.84rem;color:#C9C7DC;line-height:1.35}
 .logos img{width:112px;height:112px;margin:0 auto 4px}
 @media(max-width:520px){.logos{gap:12px 8px}.logos li{width:calc(33.33% - 6px);font-size:.76rem}.logos img{width:84px;height:84px}}
-.bigquote{margin:46px 0 22px;padding:34px 36px;background:var(--navy-3);border-left:3px solid var(--lime);border-radius:3px}
-.bigquote blockquote{margin:0 0 18px;font-size:clamp(1.08rem,1.7vw,1.32rem);line-height:1.6;color:#F1F0F8}
-.bigquote figcaption{font-size:.88rem;color:#B4B1CB}
-.bigquote b{display:block;font-weight:600;font-size:1rem;color:var(--lime)}
-@media(max-width:520px){.bigquote{padding:24px 20px}}
 
 /* ---------- outings + live ---------- */
-.duo{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(40px,6vw,84px);align-items:start}
-.duo h2{font-size:clamp(1.8rem,3.2vw,2.5rem);margin-bottom:16px}
-.duo .lead{font-size:1.04rem;margin:0}
-.ticks{list-style:none;margin:22px 0 0;padding:0}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,5vw,72px);align-items:center}
+.out-grid h2,.live-grid h2{margin-bottom:18px}
+.out-grid .lead,.live-grid .lead{margin:0}
+.out-grid .btns{margin-top:26px}
+.ticks{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--line)}
 .ticks li{padding:12px 0 12px 28px;border-top:1px solid var(--line);position:relative;color:#B8B5CE;font-size:.98rem}
 .ticks li::before{content:'';position:absolute;left:2px;top:20px;width:12px;height:6px;border-left:2px solid var(--lime);border-bottom:2px solid var(--lime);transform:rotate(-45deg)}
 .ticks b{color:var(--text);font-weight:500}
-@media(max-width:860px){.duo{grid-template-columns:1fr}}
+@media(max-width:860px){.out-grid{grid-template-columns:1fr}}
+.live-sect{background:radial-gradient(820px 460px at 82% 40%,rgba(0,166,192,.15),transparent 70%),var(--navy)}
+.live-grid{display:grid;grid-template-columns:.86fr 1.14fr;grid-template-areas:"head shot" "body shot";column-gap:clamp(36px,5vw,72px);row-gap:0;align-items:center}
+.live-head{grid-area:head;align-self:end}
+.live-body{grid-area:body;align-self:start}
+.live-eye i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--lime);margin-right:10px;vertical-align:1px;box-shadow:0 0 0 0 rgba(198,219,76,.6);animation:tcpulse 2.2s ease-out infinite}
+@media(prefers-reduced-motion:reduce){.live-eye i{animation:none}}
+.live-shot{grid-area:shot;position:relative;display:block;border-radius:4px;overflow:hidden;border:1px solid rgba(198,219,76,.5);box-shadow:0 18px 48px rgba(0,0,0,.5)}
+.live-shot img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.live-shot .play{position:absolute;left:50%;top:66%;transform:translate(-50%,-50%);width:74px;height:74px;border-radius:50%;background:var(--lime);display:grid;place-items:center;box-shadow:0 6px 22px rgba(0,0,0,.5);transition:transform .16s ease}
+.live-shot .play::before{content:'';border-style:solid;border-width:13px 0 13px 22px;border-color:transparent transparent transparent var(--ink);margin-left:6px}
+.live-shot:hover .play,.live-shot:focus-visible .play{transform:translate(-50%,-50%) scale(1.08)}
+@media(max-width:860px){
+  .live-grid{grid-template-columns:1fr;grid-template-areas:"head" "shot" "body";row-gap:22px}
+  .live-shot .play{width:60px;height:60px}
+  .live-shot .play::before{border-width:11px 0 11px 18px;margin-left:5px}
+}
+@media(max-width:520px){.live-body .btns{margin-top:22px}.live-body .btns .btn{width:100%;justify-content:center}}
 
 /* ---------- testimonials ---------- */
-.quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:46px}
+.quote-wide{grid-column:1/-1}
+@media(min-width:941px){.quote-wide blockquote{font-size:1.08rem;max-width:104ch}}
 .quote{background:var(--navy-2);border:1px solid var(--line);border-radius:3px;padding:26px 26px 24px;display:flex;flex-direction:column}
 .quote blockquote{margin:0 0 18px;font-size:.98rem;line-height:1.6;color:#DEDCEC}
 .quote .nm{margin-top:auto}
@@ -270,6 +292,7 @@ header{
 /* ---------- giving back (inverted) ---------- */
 .give{background:var(--cream);color:var(--ink);border-top:0}
 .give .eyebrow{color:#5C6B1C}
+.give .eyebrow::before{background:#8CA02C}
 .give .risk{background:#EDEADF;border-left:3px solid #8CA02C;margin-top:26px}
 .give .risk p{color:#3B3A52}
 .give .risk b{color:#4A5A18}
@@ -311,7 +334,7 @@ details .a{padding:0 40px 26px 0;color:#B4B1CB;font-size:.99rem;max-width:68ch}
 details .a p{margin:0 0 12px}
 details .a p:last-child{margin:0}
 /* ---------- cta ---------- */
-.cta{background:var(--navy-2);border-top:1px solid var(--line)}
+.cta{background:var(--band);border-top:1px solid var(--line)}
 .cta-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(36px,5vw,72px);align-items:start}
 form{display:grid;gap:14px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -359,6 +382,7 @@ footer{padding:52px 0;border-top:1px solid var(--line);font-size:.85rem;color:va
 .foot{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
 .foot img{height:40px;width:auto;opacity:.85}
 .foot .sp{margin-left:auto}
+@media(max-width:700px){.foot{gap:16px 24px}.foot .sp{margin-left:0;width:100%}}
 .foot a{color:var(--muted);text-decoration:none}
 .foot a:hover{color:var(--lime)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -432,14 +456,15 @@ footer{padding:52px 0;border-top:1px solid var(--line);font-size:.85rem;color:va
         <li><img src="img/logos/rancocas.jpg" width="320" height="320" loading="lazy" alt=""><span>Rancocas, NJ</span></li>
         <li><img src="img/logos/jacaranda.jpg" width="320" height="320" loading="lazy" alt=""><span>Jacaranda, FL</span></li>
       </ul>
-      <figure class="bigquote">
-        <blockquote>“We've partnered with Girdie this past year, both as a beneficiary and as a golf
-          course partner, and the relationship has been very positive. Our Director of Golf shared that
-          it's been a no brainer from both a revenue and operational standpoint. They've been great to
-          work with.”</blockquote>
-        <figcaption><b>Matt DiBattista</b>Vice President of Development, First Tee, Greater Philadelphia</figcaption>
-      </figure>
       <div class="quotes">
+        <div class="quote quote-wide">
+          <blockquote>“We've partnered with Girdie this past year, both as a beneficiary and as a golf
+            course partner, and the relationship has been very positive. Our Director of Golf shared
+            that it's been a no brainer from both a revenue and operational standpoint. They've been
+            great to work with.”</blockquote>
+          <div class="nm">Matt DiBattista</div>
+          <div class="rl">Vice President of Development, First Tee, Greater Philadelphia</div>
+        </div>
         <div class="quote">
           <blockquote>“Our players love how this game adds excitement to every round. It's a win
             for them and a win for the course!”</blockquote>
@@ -550,21 +575,25 @@ footer{padding:52px 0;border-top:1px solid var(--line);font-size:.85rem;color:va
       </div>
       <div class="photos">
         <img src="img/photos/strip-p07.jpg" width="600" height="800" loading="lazy" alt="Four golfers beside a lake and the Girdie Golf banner">
+        <img class="m-only" src="img/photos/strip-p02.jpg" width="600" height="800" loading="lazy" alt="A golfer holding up a gift card won at the Girdie Golf challenge">
         <img src="img/photos/strip-p08.jpg" width="600" height="800" loading="lazy" alt="A golfer holding up a gift card next to a Girdie Golf staffer">
         <img src="img/photos/strip-p16.jpg" width="600" height="800" loading="lazy" alt="Two golfers holding up the gift cards they won">
         <img src="img/photos/strip-p10.jpg" width="600" height="800" loading="lazy" alt="Two winners beside the banner on a par-3 tee">
+        <img class="m-only" src="img/photos/strip-p15.jpg" width="600" height="800" loading="lazy" alt="Two golfers holding their gift cards beside the Girdie Golf banner">
       </div>
     </div>
   </section>
 
-  <!-- ============ OUTINGS + LIVE ============ -->
-  <section class="sect" id="outings">
-    <div class="wrap duo">
+  <!-- ============ OUTINGS ============ -->
+  <section class="sect band" id="outings">
+    <div class="wrap out-grid">
       <div>
         <p class="eyebrow">Outings &amp; tournaments</p>
         <h2>We'll run your outing's signature hole.</h2>
         <p class="lead">Charity scrambles, corporate days and member-guests. We come in as a hole
           sponsor with the banner, the staff, the gift cards and the $1,000 hole-in-one.</p>
+      </div>
+      <div>
         <ul class="ticks">
           <li><b>77% of golfers played</b> across our four 2026 outings.</li>
           <li><b>It can raise money for your cause.</b> At charity outings, a share goes to the
@@ -575,13 +604,26 @@ footer{padding:52px 0;border-top:1px solid var(--line);font-size:.85rem;color:va
           <a class="btn btn-2" href="#contact">Ask about your outing</a>
         </div>
       </div>
-      <div id="live">
-        <p class="eyebrow">Girdie Live</p>
+    </div>
+  </section>
+
+  <!-- ============ GIRDIE LIVE ============ -->
+  <section class="sect live-sect" id="live">
+    <div class="wrap live-grid">
+      <div class="live-head">
+        <p class="eyebrow live-eye"><i></i>Girdie Live</p>
         <h2>Hole 4 at Jeffersonville, on camera.</h2>
+      </div>
+      <a class="live-shot" href="/live" aria-label="Watch hole 4 live">
+        <img src="img/live-hole4.jpg" width="1280" height="720" loading="lazy" alt="The view from our hole 4 camera at Jeffersonville: a group on the tee, with the green behind them">
+        <span class="play" aria-hidden="true"></span>
+      </a>
+      <div class="live-body">
         <p class="lead">Our camera follows each group from the tee to the green. Watch it live, or find
           your own tee shot. Clips go up in the evening and stay for a week.</p>
         <div class="btns">
-          <a class="btn btn-2" href="/live">Watch live or find your shot</a>
+          <a class="btn btn-1" href="/live">Watch hole 4 live</a>
+          <a class="btn btn-2" href="/live#shots-h">Find your shot</a>
         </div>
       </div>
     </div>
@@ -743,7 +785,6 @@ footer{padding:52px 0;border-top:1px solid var(--line);font-size:.85rem;color:va
 <footer>
   <div class="wrap foot">
     <img src="img/logo-white.png" alt="Girdie Golf" width="1500" height="649" loading="lazy">
-    <span>The shot that gives back.</span>
     <span class="sp"><a href="/live">Watch live</a> &middot; <a href="https://www.instagram.com/girdiegolfco/">Instagram</a> &middot; <a href="mailto:info@girdie-golf.com">info@girdie-golf.com</a></span>
     <span>© 2026 Girdie Golf Company</span>
   </div>
